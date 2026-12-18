@@ -5,6 +5,9 @@ namespace App\ProviderPanel\Filament\Pages;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Actions;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use DanHarrin\LivewireRateLimiting\WithRateLimiting;
 use Exception;
@@ -181,5 +184,25 @@ class RequestPasswordReset extends SimplePage
     protected function hasFullWidthFormActions(): bool
     {
         return true;
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                $this->getFormContentComponent(),
+            ]);
+    }
+
+    public function getFormContentComponent(): Component
+    {
+        return Form::make([EmbeddedSchema::make('form')])
+            ->id('form')
+            ->livewireSubmitHandler('request')
+            ->footer([
+                Actions::make($this->getFormActions())
+                    ->fullWidth($this->hasFullWidthFormActions())
+                    ->key('form-actions'),
+            ]);
     }
 }
