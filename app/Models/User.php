@@ -205,11 +205,14 @@ class User extends Authenticatable implements HasMedia, FilamentUser, HasLocaleP
 
     public function canAccessPanel(Panel $panel): bool {
         // Provider portal: registered providers awaiting first payment (pending) or active accounts.
-        if ($panel->getId() === 'lab-panel' && $this->hasRole('provider')) {
-            return in_array($this->active->value, [
-                UserStatus::ACTIVE->value,
-                UserStatus::PENDING->value,
-            ], true);
+        // The provider portal needs a provider profile; other users (admins, customers)
+        // would otherwise reach pages that assume a provider exists.
+        if ($panel->getId() === 'lab-panel') {
+            return $this->provider()->exists()
+                && in_array($this->active->value, [
+                    UserStatus::ACTIVE->value,
+                    UserStatus::PENDING->value,
+                ], true);
         }
 
         return $this->active->value === UserStatus::ACTIVE->value;
